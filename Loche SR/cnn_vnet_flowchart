@@ -1,0 +1,61 @@
+digraph CNN_VNet_Flowchart {
+	nodesep=0.8 rankdir=TB ranksep=0.6 splines=ortho
+	node [fontname=Arial fontsize=12 shape=box style=filled]
+	Input [label="【输入层 Input】
+形状: N_res × N_res × N_res × 6
+特征: 3位移 + 3速度" color="#1ABC9C" fillcolor="#E8F8F5"]
+	Enc1 [label="【编码器 Level 1】
+2 × Conv3D (64核, 3x3x3, 步长1)
++ ReLU + BatchNorm" fillcolor="#D6EAF8"]
+	Down1 [label="空间下采样
+Conv3D (步长2)" fillcolor="#EBF5FB"]
+	Enc2 [label="【编码器 Level 2】
+2 × Conv3D (128核, 3x3x3, 步长1)
++ ReLU + BatchNorm" fillcolor="#AED6F1"]
+	Down2 [label="空间下采样
+Conv3D (步长2)" fillcolor="#EBF5FB"]
+	Enc3 [label="【编码器 Level 3】
+2 × Conv3D (256核, 3x3x3, 步长1)
++ ReLU + BatchNorm" fillcolor="#85C1E9"]
+	Down3 [label="空间下采样
+Conv3D (步长2)" fillcolor="#EBF5FB"]
+	Bottleneck [label="【瓶颈层 Bottleneck】
+特征提取最深层" fillcolor="#FCF3CF" style="filled,rounded"]
+	Up3 [label="转置卷积上采样 (Transposed Conv)" fillcolor="#FDEBD0"]
+	Dec3 [label="【解码器 Level 3】
+拼接 (Concat) Skip 3
+2 × Conv3D (256核)
++ ReLU + BatchNorm" fillcolor="#F8C471"]
+	Up2 [label="转置卷积上采样 (Transposed Conv)" fillcolor="#FDEBD0"]
+	Dec2 [label="【解码器 Level 2】
+拼接 (Concat) Skip 2
+2 × Conv3D (128核)
++ ReLU + BatchNorm" fillcolor="#F5B041"]
+	Up1 [label="转置卷积上采样 (Transposed Conv)" fillcolor="#FDEBD0"]
+	Dec1 [label="【解码器 Level 1】
+拼接 (Concat) Skip 1
+2 × Conv3D (64核)
++ ReLU + BatchNorm" fillcolor="#F39C12"]
+	Output [label="【输出层 Output】
+单通道 Conv3D + Sigmoid 激活
+输出: N_res × N_res × N_res × 1
+(暗物质晕概率 [0,1])" color="#E74C3C" fillcolor="#FDEDEC"]
+	Input -> Enc1
+	Enc1 -> Down1
+	Down1 -> Enc2
+	Enc2 -> Down2
+	Down2 -> Enc3
+	Enc3 -> Down3
+	Down3 -> Bottleneck
+	Bottleneck -> Up3
+	Up3 -> Dec3
+	Dec3 -> Up2
+	Up2 -> Dec2
+	Dec2 -> Up1
+	Up1 -> Dec1
+	Dec1 -> Output
+	edge [color="#7F8C8D" constraint=false style=dashed]
+	Enc3 -> Dec3 [label=" Skip Connection 3"]
+	Enc2 -> Dec2 [label=" Skip Connection 2"]
+	Enc1 -> Dec1 [label=" Skip Connection 1"]
+}

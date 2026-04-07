@@ -1,0 +1,10 @@
+*.log
+
+node+modules/
+
+.env
+
+.vscode/
+
+dist/
+
